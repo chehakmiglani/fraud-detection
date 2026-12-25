@@ -42,7 +42,13 @@ class Decisions(threading.Thread):
         self.seen = collections.defaultdict(list)
         self.latency, self.times = {}, []
         self.c = Consumer({"bootstrap.servers": bootstrap, "group.id": f"replay-{tag}", "enable.auto.commit": False})
-        parts = self.c.list_topics("decisions", timeout=20).topics["decisions"].partitions
+        # On a new machine the service may still be creating its topics. Listening to a topic that
+        # does not exist yet raises no error; it just hears nothing.
+        give_up = time.time() + 90
+        while not (parts := self.c.list_topics("decisions", timeout=20).topics["decisions"].partitions):
+            if time.time() > give_up:
+                raise SystemExit("The decisions topic never appeared. Is decision-service running?")
+            time.sleep(1)
         self.c.assign([TopicPartition("decisions", p, self.c.get_watermark_offsets(TopicPartition("decisions", p), timeout=20)[1])
                        for p in parts])
 

@@ -15,7 +15,7 @@ services:
     environment: {KAFKA_BOOTSTRAP: "kafka:9092", PAYMENTS_PER_SECOND: "2"}
     restart: unless-stopped
     logging: *logs
-    depends_on: {kafka: {condition: service_healthy}, decision-service: {condition: service_started}}
+    depends_on: {kafka: {condition: service_healthy}, decision-service: {condition: service_healthy}}
 
   grafana:
     restart: unless-stopped
