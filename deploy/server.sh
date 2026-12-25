@@ -11,6 +11,11 @@ umask 077
 python3 tools/setup_env.py
 sed -i '/^SITE_ADDRESS=/d' .env && echo "SITE_ADDRESS=$site" >> .env
 umask 022
-docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait --wait-timeout 600
+# Downloads sometimes fail for a moment, and on a new server nobody is there to run this again.
+for try in 1 2 3 4 5; do
+  docker compose -f compose.yaml -f compose.public.yaml up -d --build --wait --wait-timeout 600 && break
+  [ "$try" -lt 5 ] || exit 1
+  sleep 20
+done
 docker image prune -f >/dev/null
 echo "Live at https://$site"
