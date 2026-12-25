@@ -1,0 +1,23 @@
+{
+  "version": "synthetic-f5670c816e7c",
+  "features": [
+    "amount",
+    "is_transfer",
+    "is_cash_out",
+    "orig_balance",
+    "dest_balance",
+    "balance_left",
+    "amount_to_balance",
+    "dest_is_merchant",
+    "hour_of_day",
+    "orig_count_1h",
+    "orig_sum_1h",
+    "orig_count_24h",
+    "dest_count_1h",
+    "dest_sum_1h",
+    "dest_count_24h",
+    "dest_sum_24h"
+  ],
+  "reviewThreshold": 0.04772127792239189,
+  "blockThreshold": 0.31911924481391907
+}

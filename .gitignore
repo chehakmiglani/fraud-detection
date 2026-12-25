@@ -1,0 +1,12 @@
+.env
+.venv/
+data/
+target/
+__pycache__/
+.pytest_cache/
+k8s/secret.env
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+!example.tfvars

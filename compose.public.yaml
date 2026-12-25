@@ -1,0 +1,47 @@
+# Added on top of compose.yaml on the public server. Only Caddy faces the internet,
+# and it only passes on Grafana's read-only dashboard.
+x-logs: &logs {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports: ["80:80", "443:443"]
+    environment: {SITE_ADDRESS: "${SITE_ADDRESS:?set SITE_ADDRESS in .env}"}
+    volumes: ["./infra/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    restart: unless-stopped
+    logging: *logs
+
+  traffic:
+    build: {context: ., dockerfile: tools/Dockerfile}
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", PAYMENTS_PER_SECOND: "2"}
+    restart: unless-stopped
+    logging: *logs
+    depends_on: {kafka: {condition: service_healthy}, decision-service: {condition: service_started}}
+
+  grafana:
+    restart: unless-stopped
+    logging: *logs
+    environment:
+      # Visitors look, nobody signs in: no login form to attack.
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_USERS_VIEWERS_CAN_EDIT: "false"
+      GF_EXPLORE_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SNAPSHOTS_ENABLED: "false"
+  prometheus:
+    restart: unless-stopped
+    logging: *logs
+  kafka:
+    restart: unless-stopped
+    logging: *logs
+  redis:
+    restart: unless-stopped
+    logging: *logs
+  postgres:
+    restart: unless-stopped
+    logging: *logs
+  decision-service:
+    logging: *logs
+
+volumes: {caddy: {}}

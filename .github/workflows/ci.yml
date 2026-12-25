@@ -1,0 +1,54 @@
+name: Tests
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "17", cache: maven}
+      - run: mvn -B -ntp verify
+        working-directory: decision-service
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: deploy/azure}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check
+      - run: terraform init -backend=false -lockfile=readonly
+      - run: terraform validate
+
+  crash-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python tools/setup_env.py
+      - run: python -m fraudml.generate
+        working-directory: ml
+      - run: docker compose up -d --build --wait
+      # Fails if any payment is lost or decided twice while both services are killed.
+      - run: python tools/replay.py --rate 1000 --limit 40000 --crash decision-service --label ci
+      - if: failure()
+        run: docker compose logs --tail 200

@@ -1,0 +1,7 @@
+*
+!decision-service/pom.xml
+!decision-service/src
+!model/model.json
+!model/metadata.json
+!ml/fraudml/*.py
+!tools/live_traffic.py

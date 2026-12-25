@@ -1,0 +1,57 @@
+spring:
+  application.name: decision-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:15432/fraud}
+    username: ${DB_USER:fraud}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 5000
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:16379}
+    timeout: 250ms
+    connect-timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:19092}
+    consumer:
+      group-id: decision-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 200
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      properties:
+        fetch.max.wait.ms: 10
+        partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 2000
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        enable.idempotence: true
+        linger.ms: 0
+        delivery.timeout.ms: 15000
+        request.timeout.ms: 5000
+    listener:
+      type: batch
+      ack-mode: batch
+      concurrency: ${CONSUMER_THREADS:3}
+server:
+  port: 8080
+  shutdown: graceful
+management:
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    # Redis is left out on purpose: without it the service still answers, with REVIEW.
+    group.readiness.include: readinessState,db
+fraud:
+  model-dir: ${MODEL_DIR:../model}
+  topics:
+    payments: payments
+    decisions: decisions
+    dead-letter: payments.dlq
+    partitions: 6

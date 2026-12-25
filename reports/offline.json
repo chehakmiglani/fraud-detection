@@ -1,0 +1,67 @@
+{
+  "data_source": "synthetic",
+  "data_sha256": "d0e4318bcbb28fa4a13b79a19fb5b76125e5e2b66411ea99fd73505349ad3713",
+  "model_version": "synthetic-f5670c816e7c",
+  "trees": 116,
+  "split": {
+    "train_steps": "1-520",
+    "validation_steps": "521-593",
+    "test_steps": "594-743",
+    "rows": [
+      698771,
+      99326,
+      201903
+    ],
+    "fraud": [
+      891,
+      141,
+      268
+    ]
+  },
+  "average_precision": {
+    "validation": 0.9531,
+    "test": 0.9461
+  },
+  "test_rules_only": {
+    "payments": 201903,
+    "fraud": 268,
+    "block": {
+      "flagged": 0,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "block_or_review": {
+      "flagged": 525,
+      "precision": 0.3181,
+      "recall": 0.6231
+    }
+  },
+  "test_model_only": {
+    "payments": 201903,
+    "fraud": 268,
+    "block": {
+      "flagged": 249,
+      "precision": 0.9317,
+      "recall": 0.8657
+    },
+    "block_or_review": {
+      "flagged": 401,
+      "precision": 0.6309,
+      "recall": 0.944
+    }
+  },
+  "test_combined": {
+    "payments": 201903,
+    "fraud": 268,
+    "block": {
+      "flagged": 249,
+      "precision": 0.9317,
+      "recall": 0.8657
+    },
+    "block_or_review": {
+      "flagged": 719,
+      "precision": 0.3533,
+      "recall": 0.9478
+    }
+  }
+}

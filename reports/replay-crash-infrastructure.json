@@ -1,0 +1,53 @@
+{
+  "data_source": "synthetic",
+  "rate_per_second": 1500,
+  "achieved_per_second": 1501,
+  "crashes": [
+    {
+      "service": "kafka",
+      "containers": 1,
+      "down_seconds": 7.5
+    },
+    {
+      "service": "postgres",
+      "containers": 1,
+      "down_seconds": 7.4
+    },
+    {
+      "service": "redis",
+      "containers": 1,
+      "down_seconds": 7.2
+    }
+  ],
+  "payments_sent": 75000,
+  "retries_sent": 1496,
+  "not_accepted_by_kafka": 0,
+  "lost_no_decision_stored": 0,
+  "lost_no_event_published": 0,
+  "decided_twice": 0,
+  "events_repeated": 0,
+  "events_contradicting_each_other": 0,
+  "longest_gap_between_decisions_ms": 24354,
+  "latency_ms_after_first_quarter": {
+    "p50": 3747.0,
+    "p95": 4845.0,
+    "p99": 5009.0,
+    "max": 5146.0
+  },
+  "decided_without_history": 8099,
+  "features_identical_to_training": 0.90576,
+  "test_period": {
+    "payments": 42315,
+    "fraud": 83,
+    "block": {
+      "flagged": 79,
+      "precision": 0.9494,
+      "recall": 0.9036
+    },
+    "block_or_review": {
+      "flagged": 8230,
+      "precision": 0.0096,
+      "recall": 0.9518
+    }
+  }
+}

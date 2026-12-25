@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraud
+resources: [namespace.yaml, stores.yaml, decision-service.yaml, network.yaml]
+# Create k8s/secret.env first (one line: DB_PASSWORD=...). It is ignored by git.
+secretGenerator:
+  - name: database
+    envs: [secret.env]
