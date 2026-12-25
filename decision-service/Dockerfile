@@ -2,7 +2,8 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src
 COPY decision-service/pom.xml .
-RUN mvn -q -B dependency:go-offline
+# Try again if Maven Central drops the connection; -U ignores the remembered failure.
+RUN for n in 1 2 3 4; do mvn -q -B -U dependency:go-offline && exit 0; sleep 15; done; exit 1
 COPY decision-service/src ./src
 RUN mvn -q -B package -DskipTests
 

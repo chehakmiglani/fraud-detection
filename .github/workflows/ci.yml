@@ -48,8 +48,9 @@ jobs:
       - run: python -m fraudml.generate
         working-directory: ml
       # Docker Hub sometimes answers with a passing error, so downloads get three tries.
-      - run: for i in 1 2 3; do docker compose pull -q kafka redis postgres && break; sleep 15; done
-      - run: docker compose up -d --build --wait decision-service
+      - run: for _ in 1 2 3; do docker compose pull -q kafka redis postgres && break; sleep 15; done
+      - run: for _ in 1 2 3; do docker compose build -q decision-service && break; sleep 15; done
+      - run: docker compose up -d --wait decision-service
       # Fails if any payment is lost or decided twice while both services are killed.
       - run: python tools/replay.py --rate 1000 --limit 40000 --crash decision-service --label ci
       - if: failure()
