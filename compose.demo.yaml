@@ -1,0 +1,16 @@
+# Added on top of compose.yaml: a steady stream of made-up payments and a look-only dashboard.
+services:
+  traffic:
+    build: {context: ., dockerfile: tools/Dockerfile}
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", PAYMENTS_PER_SECOND: "2"}
+    depends_on: {kafka: {condition: service_healthy}, decision-service: {condition: service_healthy}}
+
+  grafana:
+    environment:
+      # Visitors look, nobody signs in: no login form to attack.
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_USERS_VIEWERS_CAN_EDIT: "false"
+      GF_EXPLORE_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SNAPSHOTS_ENABLED: "false"

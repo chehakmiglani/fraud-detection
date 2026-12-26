@@ -1,0 +1,10 @@
+{
+  "name": "Fraud detection live demo",
+  "image": "mcr.microsoft.com/devcontainers/python:3.3.4-3.13-bookworm",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 2, "memory": "8gb", "storage": "32gb" },
+  "forwardPorts": [13000],
+  "portsAttributes": { "13000": { "label": "Live dashboard", "onAutoForward": "openBrowser" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postStartCommand": "bash deploy/demo.sh"
+}

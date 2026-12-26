@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-time fraud detection</title>
+<meta name="description" content="A payment decision system tested by killing its own services mid-run. No payment was lost or decided twice.">
+<meta property="og:title" content="Real-time fraud detection">
+<meta property="og:description" content="Tested by killing its own services mid-run. No payment was lost or decided twice.">
+<meta property="og:image" content="https://chehakmiglani.github.io/fraud-detection/dashboard.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 13 6 7l3 3 6-8' fill='none' stroke='%23257de0' stroke-width='2.5'/></svg>">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2e2;--base:#c2c2c2;--panel:#f6f6f5;--decided:#257de0;--arrived:#f47230;--link:#1a62b8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--soft:#a5a5a5;--line:#303030;--base:#474747;--panel:#222;--decided:#338ced;--arrived:#e76624;--link:#7db4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,footer{max-width:900px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(2rem,5.5vw,3.1rem);line-height:1.1;letter-spacing:-.025em;margin:64px 0 16px;max-width:17ch;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.012em;margin:72px 0 10px;text-wrap:balance}
+p{max-width:66ch;margin:0 0 16px}
+.lead{font-size:1.15rem;color:var(--soft)}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--decided);outline-offset:3px}
+.go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:24px 0 32px}
+.btn{background:var(--ink);color:var(--bg);text-decoration:none;padding:11px 18px;border-radius:6px;font-weight:600}
+figure{margin:20px 0 8px}
+figcaption{font-weight:600;margin-bottom:6px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--soft);font-size:.9rem}
+.key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.plot{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+svg text{fill:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+svg .mark{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--base);border-radius:6px;padding:8px 11px;font-size:.85rem;line-height:1.45;white-space:nowrap;visibility:hidden}
+.tip b{font-variant-numeric:tabular-nums}
+details{margin:8px 0 0;font-size:.95rem}summary{cursor:pointer;color:var(--soft)}
+.scroll{overflow-x:auto}
+details .scroll{max-height:300px;overflow:auto}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 18px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:.9rem;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.note{border-left:3px solid var(--arrived);padding:2px 0 2px 16px;margin:20px 0}
+.why{background:var(--panel);border-radius:8px;padding:20px 22px;margin:20px 0}
+.why dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0}
+.why dt{color:var(--soft)}.why dd{margin:0}
+ol.flow{padding-left:1.3em;max-width:66ch}ol.flow li{margin-bottom:8px}
+footer{margin-top:80px;padding-top:20px;padding-bottom:48px;border-top:1px solid var(--line);color:var(--soft);font-size:.95rem}
+@media(max-width:560px){h1{margin-top:40px}.why dl{grid-template-columns:1fr;gap:0}.why dd{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kill the service. Keep every payment.</h1>
+<p class="lead">This system approves, reviews or blocks payments as they happen. In this test both copies of the decision service were killed while 2,000 payments a second kept arriving. All 60,000 still got exactly one decision.</p>
+<div class="go"><a class="btn" href="https://github.com/chehakmiglani/fraud-detection">See the code</a><a href="https://github.com/chehakmiglani/fraud-detection#start-the-live-demo">Start the live system yourself</a></div>
+
+<figure>
+<figcaption>Payments received and decided, running total</figcaption>
+<div class="key"><span><i style="background:var(--arrived)"></i>Received by Kafka</span><span><i style="background:var(--decided)"></i>Decided and stored</span></div>
+<div class="plot" id="service"></div>
+</figure>
+
+<h2>Then Kafka, the database and Redis</h2>
+<p>The same check with 75,000 payments, killing each supporting service in turn. While Kafka was down the sender kept its payments and delivered them in one burst afterwards. Without Redis the system cannot see account history, so it approved none of the 8,099 payments decided that way: almost all went to a person.</p>
+<figure>
+<figcaption>Payments received and decided, running total</figcaption>
+<div class="key"><span><i style="background:var(--arrived)"></i>Received by Kafka</span><span><i style="background:var(--decided)"></i>Decided and stored</span></div>
+<div class="plot" id="infra"></div>
+</figure>
+
+<h2>Every test, same result</h2>
+<div class="scroll"><table>
+<thead><tr><th>Test</th><th class="n">Payments</th><th class="n">Lost</th><th class="n">Decided twice</th><th class="n">Longest pause</th><th class="n">Slowest 1%</th></tr></thead>
+<tbody>
+<tr><td>Normal running, 4,000 a second</td><td class="n">234,588</td><td class="n">0</td><td class="n">0</td><td class="n">0.05 s</td><td class="n">53 ms</td></tr>
+<tr><td>Both decision services killed</td><td class="n">60,000</td><td class="n">0</td><td class="n">0</td><td class="n">18.9 s</td><td class="n">20 s</td></tr>
+<tr><td>Kafka, PostgreSQL and Redis killed in turn</td><td class="n">75,000</td><td class="n">0</td><td class="n">0</td><td class="n">24.4 s</td><td class="n">5 s</td></tr>
+<tr><td>Kubernetes: one copy killed, then an update rolled out</td><td class="n">60,000</td><td class="n">0</td><td class="n">0</td><td class="n">0.5 s</td><td class="n">1.8 s</td></tr>
+</tbody></table></div>
+<p>The dotted Kafka and PostgreSQL lines above are placed from the test schedule, to within a second or two. About 2% of payments were deliberately sent twice. Each was still decided once. Measured on one laptop; the slowest 1% leaves out the first quarter of each run.</p>
+
+<h2>Every decision keeps its reasons</h2>
+<p>This is a real record from the test run. It cannot be edited or deleted with ordinary database commands.</p>
+<div class="why"><dl>
+<dt>Payment</dt><dd>Transfer of 76,840.04</dd>
+<dt>Decision</dt><dd><strong>Blocked</strong></dd>
+<dt>Rule</dt><dd>The sender had already made 4 payments in the last hour</dd>
+<dt>Model</dt><dd>Score 0.998, where 0.319 is enough to block</dd>
+<dt>Main factors</dt><dd>Payments by the sender in 24 hours, the sender's balance, and the amount sent in the last hour</dd>
+</dl></div>
+
+<h2>How good is it at finding fraud?</h2>
+<p class="note"><strong>These scores come from made-up data.</strong> It has the same columns and fraud rate as the public PaySim dataset, but its fraud patterns were written for this project. The scores show the pipeline works, not how it would do against real criminals.</p>
+<div class="scroll"><table>
+<thead><tr><th>Outcome</th><th class="n">Payments stopped</th><th class="n">Of those, really fraud</th><th class="n">Share of all fraud caught</th></tr></thead>
+<tbody>
+<tr><td>Blocked</td><td class="n">249</td><td class="n">93%</td><td class="n">87%</td></tr>
+<tr><td>Blocked or sent to a person</td><td class="n">719</td><td class="n">35%</td><td class="n">95%</td></tr>
+</tbody></table></div>
+<p>Accuracy is left out on purpose. Only 268 of the 201,903 test payments were fraud, so a system that catches nothing would still score over 99%.</p>
+
+<h2>How a payment is decided</h2>
+<ol class="flow">
+<li>The payment arrives in Kafka, which holds it until a decision is safely stored.</li>
+<li>The Java service reads both accounts' recent activity from Redis.</li>
+<li>Two rules and an XGBoost model judge it together, inside the same process.</li>
+<li>The decision, its reasons and the outgoing message are saved to PostgreSQL in one step. The payment ID is the key, so a retry changes nothing.</li>
+<li>Only then does Kafka move on, and the decision is announced to other systems.</li>
+</ol>
+
+<h2>What it does not do</h2>
+<p>A decision message can go out twice after a crash, always with the same contents, so receivers must skip payment IDs they know. Kafka, Redis and PostgreSQL run as single copies here; real use needs replicas. The design choices and remaining limits are in the <a href="https://github.com/chehakmiglani/fraud-detection#readme">README</a>.</p>
+</main>
+<footer>All payments and accounts on this page are made up. The charts are recordings of tests run on 25 December 2026. <a href="https://github.com/chehakmiglani/fraud-detection">Source on GitHub</a></footer>
+
+<script>
+// [received, decided] in each second, exported from the decisions table
+const RUNS = {
+  service: {data: [[3001,3001],[2050,2000],[1950,2000],[2000,2000],[2000,2000],[2000,2000],[2000,2000],[2000,2000],[2000,2000],[2000,1150],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2000,0],[2010,0],[1990,0],[2000,0],[2000,4552],[999,8413],[0,9035],[0,0],[0,7460],[0,10389]], marks: [[9.6, "Both services killed"]], alt: "Received payments climb steadily to 60,000. Decided payments stop near 20,000 for 18 seconds, then catch up and meet at 60,000."},
+  infra: {data: [[2251,2251],[1500,1500],[1550,1500],[1458,1500],[1492,1500],[1550,1539],[1477,1461],[1523,1500],[1500,1519],[1492,1481],[1493,1500],[1515,1550],[1500,1450],[1500,1500],[1500,1512],[800,838],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[32150,0],[1550,0],[1473,0],[1477,1910],[1500,21056],[1534,16684],[1466,1500],[1500,1500],[1550,1519],[1467,1481],[1502,1500],[1531,1500],[1478,1500],[721,749]], marks: [[15.5, "Kafka killed"], [29, "PostgreSQL killed"], [44, "Redis lost"]], alt: "Both lines stop at about 24,000 while Kafka is down, then climb together to 75,000 by the end."}
+};
+const NS = "http://www.w3.org/2000/svg", fmt = n => n.toLocaleString("en-US");
+function add(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.append(e); return e;
+}
+function draw(id) {
+  const host = document.getElementById(id), run = RUNS[id];
+  let a = 0, d = 0;
+  const pts = [[0, 0, 0], ...run.data.map(([x, y], i) => [i + 1, a += x, d += y])];
+  const W = Math.max(320, Math.min(860, host.clientWidth)), narrow = W < 560, H = narrow ? 300 : 350, L = 50, R = 12, T = narrow ? 14 + run.marks.length * 17 : 34, B = 40;
+  const end = pts.at(-1)[0], top = Math.ceil(a / 20000) * 20000;
+  const X = s => L + s / end * (W - L - R), Y = v => H - B - v / top * (H - T - B);
+  host.replaceChildren();
+  const svg = add(host, "svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": run.alt, tabindex: 0});
+  for (let v = 0; v <= top; v += 20000) {
+    add(svg, "line", {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v ? "var(--line)" : "var(--base)"});
+    add(svg, "text", {x: L - 9, y: Y(v) + 4, "text-anchor": "end"}, v ? v / 1000 + "k" : "0");
+  }
+  for (let s = 0; s <= end; s += 10) add(svg, "text", {x: X(s), y: H - B + 20, "text-anchor": "middle"}, s);
+  add(svg, "text", {x: W - R, y: H - 2, "text-anchor": "end"}, "seconds since the test began");
+  run.marks.forEach(([s, label], i) => {
+    const y = narrow ? 13 + i * 17 : T - 8, last = s / end > .7;
+    add(svg, "line", {x1: X(s), x2: X(s), y1: y + 5, y2: H - B, stroke: "var(--soft)", "stroke-dasharray": "3 4"});
+    add(svg, "text", {x: X(s), y, class: "mark", "text-anchor": last ? "end" : "middle"}, label);
+  });
+  const path = k => "M" + pts.map(p => X(p[0]).toFixed(1) + " " + Y(p[k]).toFixed(1)).join("L");
+  add(svg, "path", {d: path(1), fill: "none", stroke: "var(--arrived)", "stroke-width": 2, "stroke-linejoin": "round"});
+  add(svg, "path", {d: path(2), fill: "none", stroke: "var(--decided)", "stroke-width": 2, "stroke-linejoin": "round"});
+  const hair = add(svg, "line", {y1: T, y2: H - B, stroke: "var(--base)", visibility: "hidden"});
+  const dots = ["--arrived", "--decided"].map(c => add(svg, "circle", {r: 4.5, fill: `var(${c})`, stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden"}));
+  const tip = document.createElement("div"); tip.className = "tip"; host.append(tip);
+  let at = 0;
+  function show(i) {
+    at = Math.max(0, Math.min(pts.length - 1, i));
+    const [s, r, c] = pts[at];
+    hair.setAttribute("x1", X(s)); hair.setAttribute("x2", X(s)); hair.setAttribute("visibility", "visible");
+    [r, c].forEach((v, k) => { dots[k].setAttribute("cx", X(s)); dots[k].setAttribute("cy", Y(v)); dots[k].setAttribute("visibility", "visible"); });
+    tip.replaceChildren();
+    [[fmt(r), " received"], [fmt(c), " decided"], [fmt(r - c), " waiting"], [s, " s"]].forEach(([v, l]) => {
+      const row = document.createElement("div"), b = document.createElement("b"); b.textContent = v; row.append(b, l); tip.append(row);
+    });
+    const px = X(s) / W * host.clientWidth, w = tip.offsetWidth;
+    tip.style.left = (px + w + 16 > host.clientWidth ? Math.max(0, px - w - 12) : px + 12) + "px";
+    tip.style.top = "44px"; tip.style.visibility = "visible";
+  }
+  function hide() { [hair, ...dots].forEach(e => e.setAttribute("visibility", "hidden")); tip.style.visibility = "hidden"; }
+  svg.addEventListener("pointermove", e => { const b = svg.getBoundingClientRect(); show(Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * end)); });
+  svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+  svg.addEventListener("focus", () => { if (svg.matches(":focus-visible")) show(at); });
+  svg.addEventListener("keydown", e => { const m = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (m) { e.preventDefault(); show(at + m); } });
+  return pts;
+}
+function table(id, pts) {
+  const d = document.createElement("details"), s = document.createElement("summary"), w = document.createElement("div"), t = document.createElement("table");
+  s.textContent = "Show the numbers"; w.className = "scroll"; w.tabIndex = 0;
+  const row = (cells, tag) => { const r = t.insertRow(); cells.forEach(c => { const x = document.createElement(tag); x.className = "n"; x.textContent = c; r.append(x); }); };
+  row(["Second", "Received", "Decided", "Waiting"], "th");
+  pts.forEach(p => row([p[0], fmt(p[1]), fmt(p[2]), fmt(p[1] - p[2])], "td"));
+  w.append(t); d.append(s, w); document.getElementById(id).after(d);
+}
+for (const id in RUNS) table(id, draw(id));
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; for (const id in RUNS) draw(id); } });
+</script>
+</body>
+</html>

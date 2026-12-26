@@ -1,5 +1,9 @@
 # Real-time fraud detection
 
+[![Tests](https://github.com/chehakmiglani/fraud-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/chehakmiglani/fraud-detection/actions/workflows/ci.yml)
+
+**[See the results page](https://chehakmiglani.github.io/fraud-detection/)** with recordings of the crash tests.
+
 Every payment is approved, sent to a person, or blocked within milliseconds, and the reason is stored for good.
 
 ```
@@ -33,6 +37,18 @@ Replay of the test period: 234,588 payments at 4,000 per second, 2% sent twice. 
 
 Latency runs from Kafka accepting a payment to Kafka accepting its decision, leaving out the first quarter of each
 run. It was measured on one laptop that was also running other containers. Full numbers are in `reports/`.
+
+## Start the live demo
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/chehakmiglani/fraud-detection?quickstart=1)
+
+This starts the whole system on a temporary GitHub computer and opens the live dashboard, fed by two made-up payments a
+second. Choose the 2-core machine. The first start takes several minutes. It uses the free Codespaces hours of whoever
+clicks it, so [delete the codespace](https://github.com/codespaces) afterwards. If the dashboard does not open by itself,
+open the **Ports** tab and click the globe next to *Live dashboard*. To let other people see it, right-click that port and
+set its visibility to public.
+
+On your own computer with Docker, `bash deploy/demo.sh` does the same.
 
 ## Run it
 
@@ -71,7 +87,9 @@ with `docker compose up -d --build --wait`. It is picked up instead of the gener
 Put `DB_PASSWORD=...` in `k8s/secret.env`, make the `fraud-decision-service:1.0.0` image available to the cluster, then
 `kubectl apply -k k8s`. Kafka, Redis and PostgreSQL run as single copies there, which is fine for testing only.
 
-## Put it online
+## Put it online all the time
+
+**This Azure setup is prepared and validated, but has not been deployed yet.**
 
 One Azure server runs everything and shows the live dashboard over HTTPS, fed by two made-up payments a second. Visitors
 can look but not sign in or change anything. Only ports 80 and 443 are open; SSH is closed.
@@ -137,4 +155,5 @@ The limits are chosen on the validation period (95% block precision, 0.2% of pay
   moment: 99.8% of live payments had exactly the training features in normal running, and 88% in the run with both services killed.
 - Payments decided while Redis is down go to review and never enter Redis history. In the test that was 8,099 payments.
 - A payment that the sending system never hands to Kafka cannot be protected here. The sender must retry until Kafka confirms.
+- Right after a restart, a slow first answer from Redis can send some payments to review: up to 2,099 of 40,000 in one crash run.
 - The decision lookup has no login, and local Kafka and Redis have no passwords. Compose ports are open to this machine only.
