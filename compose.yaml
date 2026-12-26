@@ -85,5 +85,6 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/fraud.json
     volumes: ["./infra/grafana:/etc/grafana/provisioning:ro"]
+    healthcheck: {test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health || wget -qO- http://localhost:3000/api/health"], interval: 3s, timeout: 3s, start_period: 60s, retries: 20}
 
 volumes: {kafka: {}, redis: {}, postgres: {}}
